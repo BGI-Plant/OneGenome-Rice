@@ -8,7 +8,7 @@ GPUS_PER_NODE=8
 # Change for multinode config
 MASTER_ADDR=${MASTER_ADDR:-"localhost"}
 MASTER_PORT=${MASTER_PORT:-"6000"}
-NNODES=${SLURM_NNODES:-"1"}
+NNODES=${SLURM_NNODES:-"2"}
 NODE_RANK=${RANK:-"0"}
 WORLD_SIZE=$(($GPUS_PER_NODE*$NNODES))
 
@@ -27,11 +27,11 @@ DISTRIBUTED_ARGS=(
 MODEL_ARGS=(
     --use-mcore-models
     --disable-bias-linear
-    --seq-length 4096
+    --seq-length 32768
     --max-position-embeddings 32768
     --num-layers 32
     --hidden-size 4096
-    --ffn-hidden-size 14336
+    --ffn-hidden-size 7168
     --num-attention-heads 32
     --init-method-std 0.01
     --attention-dropout 0.0
@@ -59,17 +59,17 @@ MOE_ARGS=(
 )
 
 DATA_ARGS=(
-    --tokenizer-type Llama2Tokenizer
+    --tokenizer-type HuggingFaceTokenizer
     --tokenizer-model ${TOKENIZER_MODEL}
     --data-path $DATA_PATH
-    --split 99990,8,2
+    --split 990,8,2
 )
 
 TRAINING_ARGS=(
     --micro-batch-size 1
-    --global-batch-size 256
+    --global-batch-size 32
     --lr 1e-4
-    --train-iters 500000
+    --train-iters 500
     --lr-decay-iters 320000
     --lr-decay-style cosine
     --min-lr 1.0e-5
@@ -80,9 +80,9 @@ TRAINING_ARGS=(
 )
 
 MODEL_PARALLEL_ARGS=(
-    --tensor-model-parallel-size 1
-    --pipeline-model-parallel-size 4
-    --expert-model-parallel-size 8
+    --tensor-model-parallel-size 4
+    --pipeline-model-parallel-size 1
+    --expert-model-parallel-size 4
     --use-distributed-optimizer
     --sequence-parallel
 )
